@@ -46,9 +46,9 @@
   <style>
     /* ===== Tema: paletas ===== */
     :root { --fondo:#F5F7FB; --tarjeta:#FFFFFF; --sec:#F1F4F9; --texto:#172033; --texto2:#596579; --off:#8994A5; --borde:#DCE3ED; --pri:#3457D5; --pri-h:#2848BC; --sobre-pri:#FFFFFF;
-      --verde:#15803D; --azul:#2563EB; --ambar:#B45309; --rojo:#C2414B; --naranja:#B45309; --violeta:#6D28D9; --turquesa:#0F766E; --tinte:8%; --sombra:0 1px 2px rgba(23,32,51,.06),0 2px 8px rgba(23,32,51,.04); }
+      --verde:#15803D; --azul:#2563EB; --ambar:#B45309; --rojo:#C2414B; --naranja:#B45309; --violeta:#6D28D9; --turquesa:#0F766E; --rosa:#BE185D; --tinte:8%; --sombra:0 1px 2px rgba(23,32,51,.06),0 2px 8px rgba(23,32,51,.04); }
     html.dark { --fondo:#0F172A; --tarjeta:#182235; --sec:#202D42; --texto:#F1F5F9; --texto2:#B2BED0; --off:#8492A6; --borde:#34445D; --pri:#829BFF; --pri-h:#A5B5FF; --sobre-pri:#0F172A;
-      --verde:#4ADE80; --azul:#93B4FF; --ambar:#FBBF24; --rojo:#FDA4AF; --naranja:#FDBA74; --violeta:#C4B5FD; --turquesa:#5EEAD4; --tinte:16%; --sombra:0 1px 3px rgba(0,0,0,.25); color-scheme:dark; }
+      --verde:#4ADE80; --azul:#93B4FF; --ambar:#FBBF24; --rojo:#FDA4AF; --naranja:#FDBA74; --violeta:#C4B5FD; --turquesa:#5EEAD4; --rosa:#F9A8D4; --tinte:16%; --sombra:0 1px 3px rgba(0,0,0,.25); color-scheme:dark; }
     body { background:var(--fondo); font-family:'Inter',system-ui,sans-serif; }
 
     /* ===== Base ===== */
@@ -94,9 +94,12 @@
     #root .bg-blue-500, #root .bg-blue-600 { background:var(--pri); color:var(--sobre-pri); }
 
     /* Etiquetas: fondo suave y texto intenso */
-    #root .c-verde, #root .c-azul, #root .c-ambar, #root .c-rojo, #root .c-naranja, #root .cat-trabajo, #root .cat-personal, #root .cat-bienestar {
+    #root .c-verde, #root .c-azul, #root .c-ambar, #root .c-rojo, #root .c-naranja, #root .cat {
       color:var(--c); background:color-mix(in srgb,var(--c) var(--tinte),transparent); border-color:color-mix(in srgb,var(--c) 30%,transparent); }
     .c-verde { --c:var(--verde); } .c-azul { --c:var(--azul); } .c-ambar { --c:var(--ambar); } .c-rojo { --c:var(--rojo); } .c-naranja { --c:var(--naranja); }
+    .cat-col-violeta { --c:var(--violeta); } .cat-col-rosa { --c:var(--rosa); } .cat-col-rojo { --c:var(--rojo); } .cat-col-ambar { --c:var(--ambar); }
+    .cat-col-verde { --c:var(--verde); } .cat-col-turquesa { --c:var(--turquesa); } .cat-col-azul { --c:var(--azul); } .cat-col-gris { --c:var(--texto2); }
+    #root .elegido { outline:2px solid var(--c); outline-offset:1px; }
     .cat-trabajo { --c:var(--pri); } .cat-personal { --c:var(--violeta); } .cat-bienestar { --c:var(--turquesa); }
     #root .punto { background:currentColor; }
 
@@ -107,7 +110,7 @@
     #root .dia.sel { border:2px solid var(--pri); background:color-mix(in srgb,var(--pri) var(--tinte),var(--tarjeta)); }
     #root .dia.coincide { border:2px dashed var(--pri); }
     #root .dia [title] { border-width:0 0 0 3px; border-color:var(--c); border-radius:4px; }
-    #root .tarjeta.cat-trabajo, #root .tarjeta.cat-personal, #root .tarjeta.cat-bienestar { background:var(--tarjeta); border:1px solid var(--borde); border-left:4px solid var(--c); border-radius:12px; color:var(--texto); }
+    #root .tarjeta.cat { background:var(--tarjeta); border:1px solid var(--borde); border-left:4px solid var(--c); border-radius:12px; color:var(--texto); }
 
     #root .bg-slate-900\/95 [class*="text-blue-"] { color:#A5B5FF; }
 
@@ -497,6 +500,10 @@
       return user ? <App key={user.uid} user={user} /> : <Acceso />;
     }
 
+    const CATEGORIAS_BASE = ['Trabajo', 'Personal', 'Bienestar'];
+    const SIN_CATEGORIAS = [];
+    const COLORES_CATEGORIA = [['violeta','Violeta'], ['rosa','Rosa'], ['rojo','Rojo'], ['ambar','Ámbar'], ['verde','Verde'], ['turquesa','Turquesa'], ['azul','Azul']];
+
     // ============ APP PRINCIPAL ============
     function App({ user }) {
       const [darkMode, setDarkMode] = useState(() => {
@@ -543,6 +550,31 @@
       const [todos, saveTodo, removeTodo, todosLoaded] = useColeccion(user, 'tareas', 'planner_todos', DEFAULT_TODOS, triggerSavedIndicator, fallo);
       const [events, saveEvent, removeEvent, eventsLoaded] = useColeccion(user, 'eventos', 'planner_events', DEFAULT_EVENTS, triggerSavedIndicator, fallo);
       const isDbLoaded = todosLoaded && eventsLoaded;
+
+      // Categorías: 3 fijas + las que cree cada usuario
+      const [propias, saveCategoria, removeCategoria] = useColeccion(user, 'categorias', 'planner_categorias', SIN_CATEGORIAS, triggerSavedIndicator, fallo);
+      const categorias = [...CATEGORIAS_BASE, ...propias.map(c => c.nombre).filter(n => !CATEGORIAS_BASE.includes(n))];
+      const opcionesCategoria = (actual) => categorias.includes(actual) || !actual ? categorias : [...categorias, actual];
+      const [gestor, setGestor] = useState(null); // null | 'lista' | 'tarea' | 'evento'
+      const [nombreCat, setNombreCat] = useState('');
+      const [colorCat, setColorCat] = useState('violeta');
+      const [errorCat, setErrorCat] = useState('');
+      const abrirGestor = (origen) => { setNombreCat(''); setErrorCat(''); setGestor(origen); };
+      const crearCategoria = (e) => {
+        e.preventDefault();
+        const nombre = nombreCat.trim().replace(/\s+/g, ' ');
+        if (!nombre) { setErrorCat('Escriba un nombre.'); return; }
+        if (categorias.some(c => c.toLowerCase() === nombre.toLowerCase())) { setErrorCat('Ya existe una categoría con ese nombre.'); return; }
+        saveCategoria({ id: Date.now(), nombre, color: colorCat });
+        if (gestor === 'tarea') { setNewTodo(prev => ({ ...prev, category: nombre })); setGestor(null); }
+        else if (gestor === 'evento') { setNewEvent(prev => ({ ...prev, category: nombre })); setGestor(null); }
+        setNombreCat(''); setErrorCat('');
+        showToast('Categoría creada');
+      };
+      const eliminarCategoria = (cat) => {
+        if (!confirm(`¿Eliminar la categoría "${cat.nombre}"? Sus tareas y eventos no se borran y conservan el nombre.`)) return;
+        removeCategoria(cat.id);
+      };
 
       // Ofrecer subir lo que ya había en este dispositivo
       const [porSubir, setPorSubir] = useState(null);
@@ -701,7 +733,11 @@
       const PRIORIDAD = { Alta: 'c-rojo', Media: 'c-naranja', Baja: 'c-verde' };
       const ESTADO = { Pendiente: ['c-ambar', '◌'], 'En Proceso': ['c-azul', '◷'], Completada: ['c-verde', '✓'] };
       const getPriorityColor = (priority) => PRIORIDAD[priority] || 'c-verde';
-      const getCategoryColor = (cat) => ({ bg: `cat-${String(cat).toLowerCase()}`, text: '', border: '', dot: 'punto' });
+      const getCategoryColor = (cat) => {
+        const propia = propias.find(c => c.nombre === cat);
+        const tono = CATEGORIAS_BASE.includes(cat) ? `cat-${cat.toLowerCase()}` : `cat-col-${propia ? propia.color : 'gris'}`;
+        return { bg: `cat ${tono}`, text: '', border: '', dot: 'punto' };
+      };
 
       const getDueDateBadge = (dueDate, status) => {
         if (!dueDate) return null;
@@ -947,6 +983,7 @@
                       </button>
                     ))}
                   </div>
+                  <button type="button" onClick={() => abrirGestor('lista')} className="btn px-4 py-3 text-sm font-semibold border w-full sm:w-auto sm:ml-auto">Categorías</button>
                   <button onClick={() => { setEditingTodo(null); setNewTodo({ title: '', description: '', status: 'Pendiente', category: 'Trabajo', priority: 'Media', dueDate: '' }); setShowTodoModal(true); }}
                     className={`principal flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold tracking-tight transition-all duration-200 shadow-md active:scale-95 w-full sm:w-auto justify-center ${darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
                     <Plus size={16} /> Nuevo Pendiente
@@ -1241,13 +1278,14 @@
                     {[
                       { label: 'Prioridad', key: 'priority', opts: ['Alta','Media','Baja'] },
                       { label: 'Estado Inicial', key: 'status', opts: ['Pendiente','En Proceso','Completada'] },
-                      { label: 'Categoría', key: 'category', opts: ['Trabajo','Personal','Bienestar'] },
+                      { label: 'Categoría', key: 'category', opts: opcionesCategoria(newTodo.category) },
                     ].map(({ label, key, opts }) => (
                       <div key={key} className="space-y-1.5">
                         <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">{label}</label>
                         <select value={newTodo[key]} onChange={e => setNewTodo({...newTodo, [key]: e.target.value})} className={selectCls}>
                           {opts.map(o => <option key={o} value={o}>{o}</option>)}
                         </select>
+                        {key === 'category' && <button type="button" onClick={() => abrirGestor('tarea')} className="text-xs font-semibold text-blue-500 py-1">+ Nueva categoría</button>}
                       </div>
                     ))}
                   </div>
@@ -1258,6 +1296,50 @@
                     {editingTodo ? 'Actualizar Tarea' : 'Guardar Tarea'}
                   </button>
                 </div>
+              </form>
+            </div>
+          )}
+
+          {/* MODAL: CATEGORÍAS */}
+          {gestor && (
+            <div className="fixed inset-0 bg-slate-950/60 flex items-center justify-center p-4" style={{ zIndex: 60 }}>
+              <form onSubmit={crearCategoria} className="modal w-full max-w-md p-6 space-y-4 overflow-y-auto" style={{ maxHeight: '90vh' }}>
+                <div className="flex justify-between items-center">
+                  <h3 className="text-base font-bold">{gestor === 'lista' ? 'Categorías' : 'Nueva categoría'}</h3>
+                  <button type="button" aria-label="Cerrar categorías" onClick={() => setGestor(null)} className="text-slate-500 p-1"><X size={16} /></button>
+                </div>
+                {gestor === 'lista' && (
+                  <ul className="space-y-2">
+                    {categorias.map(nombre => {
+                      const propia = propias.find(c => c.nombre === nombre);
+                      return (
+                        <li key={nombre} className="flex items-center justify-between gap-3">
+                          <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border break-all ${getCategoryColor(nombre).bg}`}><span className="punto w-1.5 h-1.5 rounded-full" />{nombre}</span>
+                          {propia && !CATEGORIAS_BASE.includes(nombre)
+                            ? <button type="button" aria-label={`Eliminar ${nombre}`} onClick={() => eliminarCategoria(propia)} className="text-red-500 p-2"><Trash2 size={15} /></button>
+                            : <span className="text-xs text-slate-500">Predeterminada</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+                <label className="space-y-1.5">
+                  <span className="text-xs font-semibold">Nombre de la nueva categoría</span>
+                  <input type="text" maxLength="30" autoFocus={gestor !== 'lista'} placeholder="Ej. Universidad" value={nombreCat} onChange={e => { setNombreCat(e.target.value); setErrorCat(''); }} className={inputCls} />
+                </label>
+                <fieldset>
+                  <legend className="text-xs font-semibold mb-2">Color</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {COLORES_CATEGORIA.map(([valor, nombre]) => (
+                      <button key={valor} type="button" aria-pressed={colorCat === valor} onClick={() => setColorCat(valor)}
+                        className={`px-2.5 py-1.5 text-xs font-semibold border cat cat-col-${valor} ${colorCat === valor ? 'elegido' : ''}`}>
+                        {colorCat === valor ? '✓ ' : ''}{nombre}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+                {errorCat && <p className="text-xs font-semibold text-red-500" role="alert">{errorCat}</p>}
+                <button type="submit" className="principal w-full py-2.5 text-sm font-semibold">Crear categoría</button>
               </form>
             </div>
           )}
@@ -1311,10 +1393,9 @@
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Categoría</label>
                     <select value={newEvent.category} onChange={e => setNewEvent({...newEvent, category: e.target.value})} className={selectCls}>
-                      <option value="Trabajo">Trabajo</option>
-                      <option value="Personal">Personal</option>
-                      <option value="Bienestar">Bienestar</option>
+                      {opcionesCategoria(newEvent.category).map(c => <option key={c} value={c}>{c}</option>)}
                     </select>
+                    <button type="button" onClick={() => abrirGestor('evento')} className="text-xs font-semibold text-blue-500 py-1">+ Nueva categoría</button>
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-xs font-bold text-slate-400 uppercase tracking-wider">Ubicación / Enlace (Opcional)</label>
