@@ -29,15 +29,16 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script>tailwind.config = { darkMode: 'class', theme: { extend: {} } }</script>
 
-  <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
-
   <!-- React + ReactDOM -->
-  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
-  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js" crossorigin></script>
 
   <!-- Babel for JSX -->
-  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone@7.29.21/babel.min.js"></script>
+
+  <!-- Firebase: login y base de datos -->
+  <script src="firebase-config.js"></script>
+  <script type="module" src="nube.js"></script>
 
   <style>
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
@@ -111,40 +112,6 @@
 
   <script type="text/babel">
     const { useState, useEffect, useRef } = React;
-
-    // ============ ICONOS (desde lucide global) ============
-    const Icon = ({ name, size = 16, className = '' }) => {
-      const ref = useRef(null);
-      useEffect(() => {
-        if (ref.current && window.lucide) {
-          ref.current.innerHTML = '';
-          const svgStr = lucide.icons[name];
-          if (!svgStr) return;
-          // lucide UMD exposes createIcons differently; use direct SVG creation
-          const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-          svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-          svg.setAttribute('width', size);
-          svg.setAttribute('height', size);
-          svg.setAttribute('viewBox', '0 0 24 24');
-          svg.setAttribute('fill', 'none');
-          svg.setAttribute('stroke', 'currentColor');
-          svg.setAttribute('stroke-width', '2');
-          svg.setAttribute('stroke-linecap', 'round');
-          svg.setAttribute('stroke-linejoin', 'round');
-          if (className) svg.setAttribute('class', className);
-          const iconData = lucide.icons[name];
-          if (iconData && iconData[2]) {
-            iconData[2].forEach(([tag, attrs]) => {
-              const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
-              Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
-              svg.appendChild(el);
-            });
-          }
-          ref.current.appendChild(svg);
-        }
-      }, [name, size, className]);
-      return <span ref={ref} style={{display:'inline-flex',alignItems:'center',flexShrink:0}} />;
-    };
 
     // Fallback simple icons via SVG strings
     const icons = {
@@ -327,8 +294,111 @@
       { id: 3, title: 'Rutina Fitness - Enfoque Mente Fuerte', date: getTodayFormatted(1), startTime: '07:00', endTime: '08:00', category: 'Bienestar', location: 'Gimnasio', description: 'Entrenamiento de alta intensidad centrado en disciplina y superación personal.' },
     ];
 
+    // ============ GUARDADO: NUBE (con sesión) O DISPOSITIVO ============
+    function useColeccion(user, nombre, claveLocal, defaults, alGuardar, alFallar) {
+      const [items, setItems] = useState([]);
+      const [loaded, setLoaded] = useState(false);
+
+      useEffect(() => {
+        if (user) {
+          return window.PlannerCloud.escuchar(nombre,
+            (datos) => { setItems(datos); setLoaded(true); },
+            (err) => { setLoaded(true); alFallar(err); });
+        }
+        getDBValue(claveLocal, defaults).then(d => { setItems(d); setLoaded(true); });
+      }, []);
+
+      useEffect(() => { if (!user && loaded) setDBValue(claveLocal, items).then(alGuardar); }, [items, loaded]);
+
+      const guardar = (item) => {
+        if (user) { window.PlannerCloud.guardar(nombre, item).then(alGuardar).catch(alFallar); return; }
+        setItems(prev => prev.some(x => x.id === item.id) ? prev.map(x => x.id === item.id ? item : x) : [...prev, item]);
+      };
+      const borrar = (id) => {
+        if (user) { window.PlannerCloud.borrar(nombre, id).catch(alFallar); return; }
+        setItems(prev => prev.filter(x => x.id !== id));
+      };
+      return [items, guardar, borrar, loaded];
+    }
+
+    // Lo que este dispositivo tenía antes del login (sin los ejemplos)
+    const leerDatosDelDispositivo = async () => {
+      const propios = (lista, ejemplos) => lista.filter(x => !ejemplos.some(e => e.id === x.id && e.title === x.title));
+      return {
+        tareas: propios(await getDBValue('planner_todos', []), DEFAULT_TODOS),
+        eventos: propios(await getDBValue('planner_events', []), DEFAULT_EVENTS),
+      };
+    };
+
+    // ============ PANTALLA DE ACCESO ============
+    function Acceso() {
+      const [modo, setModo] = useState('entrar');
+      const [correo, setCorreo] = useState('');
+      const [clave, setClave] = useState('');
+      const [aviso, setAviso] = useState('');
+      const [ocupado, setOcupado] = useState(false);
+      const nube = window.PlannerCloud;
+
+      const MENSAJES = {
+        'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+        'auth/email-already-in-use': 'Ese correo ya tiene cuenta. Inicia sesión.',
+        'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+        'auth/invalid-email': 'El correo no es válido.',
+        'auth/popup-blocked': 'El navegador bloqueó la ventana de Google. Permítela e intenta de nuevo.',
+        'auth/popup-closed-by-user': 'Cerraste la ventana de Google.',
+        'auth/unauthorized-domain': 'Falta autorizar este dominio en Firebase (Authentication → Configuración).',
+        'auth/operation-not-allowed': 'Ese método no está activado en Firebase (Authentication → Método de acceso).',
+        'auth/network-request-failed': 'Sin conexión a internet.',
+      };
+      const intentar = async (accion, exito = '') => {
+        setOcupado(true); setAviso('');
+        try { await accion(); setAviso(exito); }
+        catch (e) { setAviso(MENSAJES[e.code] || `No se pudo completar (${e.code || e.message}).`); }
+        setOcupado(false);
+      };
+      const enviar = (e) => {
+        e.preventDefault();
+        intentar(() => modo === 'entrar' ? nube.entrar(correo, clave) : nube.registrar(correo, clave));
+      };
+      const campo = 'w-full text-sm border border-slate-700 bg-slate-950 text-slate-100 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-500/40';
+
+      return (
+        <div className="min-h-screen flex items-center justify-center p-4 bg-slate-950 text-slate-100">
+          <div className="w-full max-w-sm border border-slate-800 bg-slate-900 rounded-3xl p-6 space-y-4 shadow-2xl">
+            <div className="text-center">
+              <h1 className="text-2xl font-extrabold">My Planner Pro</h1>
+              <p className="text-xs text-slate-400 mt-1">{modo === 'entrar' ? 'Inicia sesión para ver tus tareas' : 'Crea tu cuenta'}</p>
+            </div>
+            <button type="button" disabled={ocupado} onClick={() => intentar(nube.google)} className="w-full bg-white text-slate-900 font-bold text-sm rounded-xl py-3">Continuar con Google</button>
+            <p className="text-center text-xs text-slate-500">o con tu correo</p>
+            <form onSubmit={enviar} className="space-y-3">
+              <input type="email" required placeholder="Correo" autoComplete="email" value={correo} onChange={e => setCorreo(e.target.value)} className={campo} />
+              <input type="password" required minLength="6" placeholder="Contraseña" autoComplete={modo === 'entrar' ? 'current-password' : 'new-password'} value={clave} onChange={e => setClave(e.target.value)} className={campo} />
+              <button type="submit" disabled={ocupado} className="w-full bg-blue-600 text-white font-bold text-sm rounded-xl py-3">{modo === 'entrar' ? 'Entrar' : 'Crear cuenta'}</button>
+            </form>
+            {aviso && <p className="text-xs text-amber-400 text-center">{aviso}</p>}
+            <div className="flex justify-between text-xs text-blue-400">
+              <button type="button" onClick={() => { setModo(modo === 'entrar' ? 'crear' : 'entrar'); setAviso(''); }}>{modo === 'entrar' ? 'Crear cuenta' : 'Ya tengo cuenta'}</button>
+              <button type="button" onClick={() => correo ? intentar(() => nube.recuperar(correo), 'Si la cuenta existe, te enviamos un correo.') : setAviso('Escribe tu correo primero.')}>Olvidé mi contraseña</button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function Raiz() {
+      const clave = (window.FIREBASE_CONFIG || {}).apiKey;
+      const nube = window.PlannerCloud || (clave === 'PEGA_AQUI' ? { activo: false } : null);
+      const [user, setUser] = useState(undefined);
+      useEffect(() => { if (nube && nube.activo) return nube.alCambiarUsuario(setUser); }, []);
+      if (!nube) return <p className="p-8 text-center">No se pudo cargar Firebase. Revisa tu conexión y recarga la página.</p>;
+      if (!nube.activo) return <App user={null} />;
+      if (user === undefined) return <p className="p-8 text-center text-slate-400">Cargando…</p>;
+      return user ? <App key={user.uid} user={user} /> : <Acceso />;
+    }
+
     // ============ APP PRINCIPAL ============
-    function App() {
+    function App({ user }) {
       const [darkMode, setDarkMode] = useState(() => {
         try { const s = localStorage.getItem('planner_darkMode'); return s ? JSON.parse(s) : false; } catch { return false; }
       });
@@ -343,28 +413,14 @@
       const [editingEvent, setEditingEvent] = useState(null);
       const [timeError, setTimeError] = useState('');
       const [toastMessage, setToastMessage] = useState(null);
-      const [isDbLoaded, setIsDbLoaded] = useState(false);
       const [showSavedIndicator, setShowSavedIndicator] = useState(false);
       const savedTimerRef = useRef(null);
       const [pendingDelete, setPendingDelete] = useState(null);
       const [remainingTime, setRemainingTime] = useState(100);
       const progressIntervalRef = useRef(null);
-      const [todos, setTodos] = useState([]);
-      const [events, setEvents] = useState([]);
       const [todoFilter, setTodoFilter] = useState('Todos');
       const [newTodo, setNewTodo] = useState({ title: '', description: '', status: 'Pendiente', category: 'Trabajo', priority: 'Media', dueDate: '' });
       const [newEvent, setNewEvent] = useState({ title: '', date: getTodayFormatted(0), startTime: '09:00', endTime: '10:00', category: 'Trabajo', location: '', description: '' });
-
-      // Load from IndexedDB
-      useEffect(() => {
-        (async () => {
-          const savedTodos = await getDBValue('planner_todos', DEFAULT_TODOS);
-          const savedEvents = await getDBValue('planner_events', DEFAULT_EVENTS);
-          setTodos(savedTodos);
-          setEvents(savedEvents);
-          setIsDbLoaded(true);
-        })();
-      }, []);
 
       const triggerSavedIndicator = () => {
         setShowSavedIndicator(true);
@@ -377,8 +433,31 @@
         if (progressIntervalRef.current) clearInterval(progressIntervalRef.current);
       }, []);
 
-      useEffect(() => { if (!isDbLoaded) return; setDBValue('planner_todos', todos).then(triggerSavedIndicator); }, [todos, isDbLoaded]);
-      useEffect(() => { if (!isDbLoaded) return; setDBValue('planner_events', events).then(triggerSavedIndicator); }, [events, isDbLoaded]);
+      const fallo = (err) => {
+        console.error(err);
+        setSyncError(err.code === 'permission-denied'
+          ? 'Firebase negó el acceso. Publica las reglas de firestore.rules.'
+          : `Problema al sincronizar (${err.code || err.message}).`);
+      };
+      const [syncError, setSyncError] = useState('');
+      const [todos, saveTodo, removeTodo, todosLoaded] = useColeccion(user, 'tareas', 'planner_todos', DEFAULT_TODOS, triggerSavedIndicator, fallo);
+      const [events, saveEvent, removeEvent, eventsLoaded] = useColeccion(user, 'eventos', 'planner_events', DEFAULT_EVENTS, triggerSavedIndicator, fallo);
+      const isDbLoaded = todosLoaded && eventsLoaded;
+
+      // Ofrecer subir lo que ya había en este dispositivo
+      const [porSubir, setPorSubir] = useState(null);
+      useEffect(() => {
+        if (!user || localStorage.getItem('planner_migrado')) return;
+        leerDatosDelDispositivo().then(d => { if (d.tareas.length + d.eventos.length) setPorSubir(d); });
+      }, []);
+      const subirDatos = () => {
+        localStorage.setItem('planner_migrado', user.uid);
+        const datos = porSubir;
+        setPorSubir(null);
+        Promise.all([window.PlannerCloud.subir('tareas', datos.tareas), window.PlannerCloud.subir('eventos', datos.eventos)])
+          .catch(err => { localStorage.removeItem('planner_migrado'); setPorSubir(datos); fallo(err); });
+        showToast('Subiendo tus datos a tu cuenta');
+      };
 
       useEffect(() => {
         try { localStorage.setItem('planner_darkMode', JSON.stringify(darkMode)); } catch {}
@@ -409,8 +488,8 @@
         if (pendingDelete) commitPendingDelete();
         if (type === 'event' && selectedEvent && selectedEvent.id === id) setSelectedEvent(null);
         const timerId = setTimeout(() => {
-          if (type === 'todo') setTodos(prev => prev.filter(t => t.id !== id));
-          else setEvents(prev => prev.filter(e => e.id !== id));
+          if (type === 'todo') removeTodo(id);
+          else removeEvent(id);
           setPendingDelete(null);
           clearInterval(progressIntervalRef.current);
         }, 4000);
@@ -431,8 +510,8 @@
         clearTimeout(pendingDelete.timerId);
         clearInterval(progressIntervalRef.current);
         const { id, type } = pendingDelete;
-        if (type === 'todo') setTodos(prev => prev.filter(t => t.id !== id));
-        else setEvents(prev => prev.filter(e => e.id !== id));
+        if (type === 'todo') removeTodo(id);
+        else removeEvent(id);
         setPendingDelete(null);
       };
 
@@ -449,11 +528,11 @@
         e.preventDefault();
         if (!newTodo.title.trim()) return;
         if (editingTodo) {
-          setTodos(todos.map(t => t.id === editingTodo.id ? { ...newTodo, id: editingTodo.id } : t));
+          saveTodo({ ...newTodo, id: editingTodo.id });
           setEditingTodo(null);
           showToast('Tarea actualizada correctamente');
         } else {
-          setTodos([...todos, { ...newTodo, id: Date.now() }]);
+          saveTodo({ ...newTodo, id: Date.now() });
           showToast('¡Tarea creada con éxito!');
         }
         setNewTodo({ title: '', description: '', status: 'Pendiente', category: 'Trabajo', priority: 'Media', dueDate: '' });
@@ -467,18 +546,17 @@
       };
 
       const handleToggleTodoStatus = (id) => {
-        setTodos(todos.map(todo => {
-          if (todo.id === id) {
-            const nextStatus = todo.status === 'Completada' ? 'Pendiente' : 'Completada';
-            if (nextStatus === 'Completada') showToast('🎉 ¡Excelente trabajo, tarea completada!');
-            return { ...todo, status: nextStatus };
-          }
-          return todo;
-        }));
+        const todo = todos.find(t => t.id === id);
+        if (!todo) return;
+        const nextStatus = todo.status === 'Completada' ? 'Pendiente' : 'Completada';
+        saveTodo({ ...todo, status: nextStatus });
+        if (nextStatus === 'Completada') showToast('🎉 ¡Excelente trabajo, tarea completada!');
       };
 
       const handleStatusChange = (id, newStatus) => {
-        setTodos(todos.map(todo => todo.id === id ? { ...todo, status: newStatus } : todo));
+        const todo = todos.find(t => t.id === id);
+        if (!todo) return;
+        saveTodo({ ...todo, status: newStatus });
         if (newStatus === 'Completada') showToast('🎉 Tarea marcada como Completada');
       };
 
@@ -490,11 +568,11 @@
         const [endH, endM] = newEvent.endTime.split(':').map(Number);
         if (endH * 60 + endM <= startH * 60 + startM) { setTimeError('La hora de fin debe ser posterior a la de inicio.'); return; }
         if (editingEvent) {
-          setEvents(events.map(ev => ev.id === editingEvent.id ? { ...newEvent, id: editingEvent.id } : ev));
+          saveEvent({ ...newEvent, id: editingEvent.id });
           setEditingEvent(null);
           showToast('📅 Evento actualizado con éxito');
         } else {
-          setEvents([...events, { ...newEvent, id: Date.now() }]);
+          saveEvent({ ...newEvent, id: Date.now() });
           showToast('📅 Evento añadido al calendario');
         }
         closeEventModal();
@@ -727,6 +805,13 @@
                 )}
               </div>
 
+              {user && (
+                <button title={user.email} onClick={() => { commitPendingDelete(); window.PlannerCloud.salir(); }}
+                  className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex-shrink-0 ${darkMode ? 'border-slate-800 text-slate-300' : 'border-slate-200 text-slate-700'}`}>
+                  Salir
+                </button>
+              )}
+
               {/* Dark mode toggle */}
               <button onClick={() => setDarkMode(!darkMode)}
                 className={`p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
@@ -737,6 +822,16 @@
 
           {/* MAIN */}
           <main className="max-w-7xl mx-auto p-4 sm:p-6 lg:p-8">
+            {syncError && <p className="mb-4 p-3 rounded-xl text-sm font-semibold bg-red-500/10 text-red-500 border border-red-500/30">{syncError}</p>}
+            {porSubir && (
+              <div className="mb-4 p-4 rounded-2xl border border-blue-500/40 bg-blue-500/10 flex flex-wrap items-center justify-between gap-3">
+                <p className="text-sm">Este dispositivo tiene {porSubir.tareas.length} tareas y {porSubir.eventos.length} eventos guardados. ¿Subirlos a <b>{user.email}</b>?</p>
+                <div className="flex gap-2">
+                  <button onClick={() => setPorSubir(null)} className="text-xs font-bold px-3 py-2">Ahora no</button>
+                  <button onClick={subirDatos} className="text-xs font-bold px-4 py-2 rounded-xl bg-blue-600 text-white">Subir</button>
+                </div>
+              </div>
+            )}
 
             {/* ======= PESTAÑA PENDIENTES ======= */}
             {activeTab === 'pendientes' && (
@@ -1162,46 +1257,13 @@
     }
 
     const root = ReactDOM.createRoot(document.getElementById('root'));
-    root.render(<App />);
+    root.render(<Raiz />);
   </script>
 
   <!-- Service Worker + PWA Install -->
   <script>
-    // Inline Service Worker via Blob URL (no separate sw.js needed)
-    const swCode = `
-      const CACHE = 'my-planner-pwa-v1';
-      const ASSETS = ['/', '/MyPlannerPro.html'];
-
-      self.addEventListener('install', e => {
-        e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS).catch(()=>{})));
-        self.skipWaiting();
-      });
-      self.addEventListener('activate', e => {
-        e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));
-        self.clients.claim();
-      });
-      self.addEventListener('fetch', e => {
-        if (e.request.method !== 'GET') return;
-        e.respondWith(
-          caches.match(e.request).then(cached => {
-            const net = fetch(e.request).then(r => {
-              if (r && r.status === 200 && r.type === 'basic') {
-                const clone = r.clone();
-                caches.open(CACHE).then(c => c.put(e.request, clone));
-              }
-              return r;
-            }).catch(() => cached);
-            return cached || net;
-          })
-        );
-      });
-    `;
-
     if ('serviceWorker' in navigator) {
-      const blob = new Blob([swCode], { type: 'application/javascript' });
-      const swUrl = URL.createObjectURL(blob);
-      navigator.serviceWorker.register(swUrl, { scope: '/' })
-        .then(() => console.log('✅ My Planner PWA: Service Worker activo'))
+      navigator.serviceWorker.register('./sw.js')
         .catch(e => console.log('SW info:', e.message));
     }
 
