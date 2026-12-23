@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#1e40af" />
+  <meta name="theme-color" content="#111a4d" />
   <meta name="description" content="My Planner Pro — Organizador profesional de tareas y eventos" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -84,6 +84,52 @@
     .acc-enlaces button { background:none; border:0; padding:4px 0; font-size:13px; color:#fff; }
     .acc-enlaces button:hover { text-decoration:underline; text-underline-offset:4px; }
     .acc button:focus-visible { outline:2px solid #8fe8ff; outline-offset:3px; }
+    /* ===== Resto de la app: mismo cristal ===== */
+    #root .tema { position:relative; isolation:isolate; font-family:'Sora',system-ui,sans-serif; color-scheme:dark; }
+    #root .tema::before { content:''; position:fixed; inset:0; z-index:-1;
+      background:
+        radial-gradient(38rem 30rem at 12% 18%, rgba(84,214,255,.4), transparent 65%),
+        radial-gradient(34rem 30rem at 92% 82%, rgba(255,184,107,.45), transparent 65%),
+        linear-gradient(165deg,#111a4d 0%,#31328f 40%,#6d429c 72%,#c96372 100%); }
+    #root .tema-noche::before { background:
+        radial-gradient(38rem 30rem at 12% 18%, rgba(84,214,255,.18), transparent 65%),
+        radial-gradient(34rem 30rem at 92% 82%, rgba(168,110,255,.25), transparent 65%),
+        linear-gradient(165deg,#070a22 0%,#121445 55%,#2a1a55 100%); }
+    #root .tema .text-slate-400, #root .tema .text-slate-500 { color:rgba(255,255,255,.76); }
+    #root .barra { background:rgba(17,22,70,.45); border-color:rgba(255,255,255,.18);
+      -webkit-backdrop-filter:blur(20px) saturate(150%); backdrop-filter:blur(20px) saturate(150%); }
+    #root .cristal { background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.06)); border-color:rgba(255,255,255,.24); border-radius:24px;
+      -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
+      box-shadow:0 18px 40px rgba(10,10,50,.28), inset 0 1px 0 rgba(255,255,255,.28); }
+    #root .tarjeta { transition:transform .22s, box-shadow .22s, border-color .22s; animation:entrar .45s ease backwards; }
+    #root .tarjeta:hover { transform:translateY(-4px); border-color:rgba(255,255,255,.55); box-shadow:0 24px 48px rgba(10,10,50,.4), inset 0 1px 0 rgba(255,255,255,.35); }
+    #root .pestanas { background:rgba(12,14,55,.32); border-color:rgba(255,255,255,.2); border-radius:14px; }
+    #root .pestanas button { transition:background .2s, transform .2s, color .2s; }
+    #root .pestanas button:hover { background:rgba(255,255,255,.16); transform:translateY(-1px); }
+    #root .pestanas button.activa { background:#fff; color:#1e2a78; }
+    #root .campo { background-color:rgba(12,14,55,.32); border-color:rgba(255,255,255,.24); border-radius:14px; color:#fff;
+      transition:background-color .2s, border-color .2s, box-shadow .2s, transform .2s; }
+    #root .campo::placeholder { color:rgba(255,255,255,.62); }
+    #root .campo:hover { border-color:rgba(255,255,255,.55); transform:translateY(-2px); box-shadow:0 8px 22px rgba(10,10,50,.3); }
+    #root .campo:focus { background-color:rgba(12,14,55,.55); border-color:#8fe8ff; box-shadow:0 0 0 4px rgba(143,232,255,.22), 0 0 26px rgba(143,232,255,.35); }
+    #root .campo option { background:#1b1d5a; color:#fff; }
+    #root .modal label { transition:color .2s, transform .2s; display:block; }
+    #root .modal .space-y-1\.5:focus-within > label { color:#8fe8ff; transform:translateX(3px); }
+    #root .principal, #root .btn { transition:transform .2s, box-shadow .2s, background .2s; }
+    #root .principal:not(:disabled) { background:#fff; color:#1e2a78; border-radius:14px; }
+    #root .btn { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.3); color:#fff; }
+    #root .principal:hover:not(:disabled), #root .btn:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(10,10,50,.35); }
+    #root .btn:hover { background:rgba(255,255,255,.22); }
+    #root .dia { transition:transform .18s, box-shadow .18s, border-color .18s; }
+    #root .dia:hover { transform:translateY(-2px); border-color:#8fe8ff; box-shadow:0 8px 20px rgba(10,10,50,.35); }
+    #root .modal { background:rgba(34,33,94,.86); border-color:rgba(255,255,255,.26);
+      -webkit-backdrop-filter:blur(24px) saturate(150%); backdrop-filter:blur(24px) saturate(150%); }
+    #root .modal > div:not(:first-child) { background-color:transparent; border-color:rgba(255,255,255,.16); }
+    #root .tema button:focus-visible { outline:2px solid #8fe8ff; outline-offset:2px; }
+    #root .tema .text-blue-500 { color:#8fe8ff; }
+    @keyframes entrar { from { opacity:0; transform:translateY(14px); } }
+    @media (prefers-reduced-motion: reduce) { #root .tema * { animation:none !important; transition:none !important; transform:none; } }
+
     @media (prefers-reduced-motion: reduce) { .acc * { transition:none !important; transform:none !important; } }
 
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
@@ -449,7 +495,8 @@
 
     // ============ APP PRINCIPAL ============
     function App({ user }) {
-      const [darkMode, setDarkMode] = useState(() => {
+      const darkMode = true;
+      const [noche, setNoche] = useState(() => {
         try { const s = localStorage.getItem('planner_darkMode'); return s ? JSON.parse(s) : false; } catch { return false; }
       });
       const [activeTab, setActiveTab] = useState('pendientes');
@@ -510,10 +557,9 @@
       };
 
       useEffect(() => {
-        try { localStorage.setItem('planner_darkMode', JSON.stringify(darkMode)); } catch {}
-        if (darkMode) document.documentElement.classList.add('dark');
-        else document.documentElement.classList.remove('dark');
-      }, [darkMode]);
+        try { localStorage.setItem('planner_darkMode', JSON.stringify(noche)); } catch {}
+        document.documentElement.classList.add('dark');
+      }, [noche]);
 
       // Time error validation
       useEffect(() => {
@@ -746,7 +792,7 @@
 
           grid.push(
             <div key={`day-${day}`} onClick={() => setSelectedDate(dateStr)}
-              className={`min-h-[85px] sm:min-h-[100px] rounded-xl border p-1 sm:p-2 flex flex-col justify-between transition-all duration-200 hover:shadow-md cursor-pointer ${
+              className={`dia min-h-[85px] sm:min-h-[100px] rounded-xl border p-1 sm:p-2 flex flex-col justify-between transition-all duration-200 hover:shadow-md cursor-pointer ${
                 isSelected ? (darkMode ? 'border-blue-500 bg-blue-950/40 ring-1 ring-blue-500/50' : 'border-blue-500 bg-blue-50/80 ring-1 ring-blue-500/40')
                 : hasMatchingEvents ? 'border-pink-500 bg-pink-500/10 ring-2 ring-pink-500'
                 : darkMode ? `border-slate-800 hover:border-slate-600 ${isToday ? 'bg-blue-950/30 border-blue-500/80' : 'bg-slate-900/40'}`
@@ -789,11 +835,11 @@
         return grid;
       };
 
-      const inputCls = `w-full text-sm border rounded-xl px-3 py-2.5 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-800'}`;
-      const selectCls = `w-full text-sm border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-slate-400 ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'}`;
+      const inputCls = `campo w-full text-sm border rounded-xl px-3 py-2.5 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-800'}`;
+      const selectCls = `campo w-full text-sm border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-slate-400 ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'}`;
 
       return (
-        <div className={`min-h-screen transition-colors duration-300 pb-20 ${darkMode ? 'bg-slate-950 text-slate-100' : 'bg-slate-50 text-slate-800'}`}>
+        <div className={`tema ${noche ? 'tema-noche' : ''} min-h-screen pb-20 text-slate-100`}>
 
           {/* Toast */}
           {toastMessage && (
@@ -804,7 +850,7 @@
           )}
 
           {/* HEADER */}
-          <header className={`sticky top-0 z-40 backdrop-blur-md border-b px-4 sm:px-6 py-4 flex flex-col lg:flex-row justify-between items-center gap-4 transition-colors ${darkMode ? 'bg-slate-950/80 border-slate-800' : 'bg-white/80 border-slate-200'}`}>
+          <header className={`barra sticky top-0 z-40 backdrop-blur-md border-b px-4 sm:px-6 py-4 flex flex-col lg:flex-row justify-between items-center gap-4 transition-colors ${darkMode ? 'bg-slate-950/80 border-slate-800' : 'bg-white/80 border-slate-200'}`}>
             <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md flex-shrink-0">
@@ -825,26 +871,26 @@
               <div className="flex lg:hidden items-center gap-2 flex-shrink-0">
               {user && (
                 <button title={user.email} onClick={() => { commitPendingDelete(); window.PlannerCloud.salir(); }}
-                  className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex-shrink-0 ${darkMode ? 'border-slate-800 text-slate-300' : 'border-slate-200 text-slate-700'}`}>
+                  className={`btn px-3 py-2.5 rounded-xl border text-xs font-bold flex-shrink-0 ${darkMode ? 'border-slate-800 text-slate-300' : 'border-slate-200 text-slate-700'}`}>
                   Salir
                 </button>
               )}
 
               {/* Dark mode toggle */}
-              <button onClick={() => setDarkMode(!darkMode)}
-                className={`p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
-                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+              <button onClick={() => setNoche(!noche)} aria-label="Cambiar fondo"
+                className={`btn p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
+                {noche ? <Sun size={18} /> : <Moon size={18} />}
               </button>
               </div>
             </div>
 
             <div className="flex items-center justify-between lg:justify-end gap-2 sm:gap-3 w-full lg:w-auto flex-nowrap overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0 scrollbar-none">
               {/* Tab switcher */}
-              <div className={`flex items-center gap-0.5 p-1 rounded-xl border flex-shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
+              <div className={`pestanas flex items-center gap-0.5 p-1 rounded-xl border flex-shrink-0 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-slate-100 border-slate-200'}`}>
                 {[['pendientes', <ListTodo size={15} />, 'Tareas'], ['calendario', <CalendarIcon size={15} />, 'Calendario']].map(([tab, icon, label]) => (
                   <button key={tab} onClick={() => setActiveTab(tab)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 ${
-                      activeTab === tab ? (darkMode ? 'bg-slate-800 text-white shadow-sm' : 'bg-white text-slate-900 shadow-sm') : (darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
+                      activeTab === tab ? 'activa ' + (darkMode ? 'bg-slate-800 text-white shadow-sm' : 'bg-white text-slate-900 shadow-sm') : (darkMode ? 'text-slate-400 hover:text-white' : 'text-slate-600 hover:text-slate-900')
                     }`}>
                     {icon}<span>{label}</span>
                   </button>
@@ -855,7 +901,7 @@
               <div className="relative flex items-center flex-1 min-w-0 lg:flex-none lg:w-56">
                 <input type="text" placeholder="Buscar..." value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  className={`w-full text-xs border rounded-xl pl-3 pr-8 py-2.5 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${darkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-800'}`} />
+                  className={`campo w-full text-xs border rounded-xl pl-3 pr-8 py-2.5 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition-all ${darkMode ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-slate-50 border-slate-200 text-slate-800'}`} />
                 {searchQuery && (
                   <button type="button" onClick={() => setSearchQuery('')}
                     className="absolute right-2.5 p-1 rounded-full text-slate-400 hover:text-slate-600 transition-colors">
@@ -872,15 +918,15 @@
               <div className="hidden lg:flex items-center gap-3">
               {user && (
                 <button title={user.email} onClick={() => { commitPendingDelete(); window.PlannerCloud.salir(); }}
-                  className={`px-3 py-2.5 rounded-xl border text-xs font-bold flex-shrink-0 ${darkMode ? 'border-slate-800 text-slate-300' : 'border-slate-200 text-slate-700'}`}>
+                  className={`btn px-3 py-2.5 rounded-xl border text-xs font-bold flex-shrink-0 ${darkMode ? 'border-slate-800 text-slate-300' : 'border-slate-200 text-slate-700'}`}>
                   Salir
                 </button>
               )}
 
               {/* Dark mode toggle */}
-              <button onClick={() => setDarkMode(!darkMode)}
-                className={`p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
-                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
+              <button onClick={() => setNoche(!noche)} aria-label="Cambiar fondo"
+                className={`btn p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
+                {noche ? <Sun size={18} /> : <Moon size={18} />}
               </button>
               </div>
             </div>
@@ -909,7 +955,7 @@
                     { label: 'En Proceso', value: processTodos, color: darkMode ? 'text-amber-400' : 'text-amber-600', icon: <Clock size={20} />, iconBg: darkMode ? 'bg-slate-800 text-amber-400' : 'bg-amber-50 text-amber-600' },
                     { label: 'Completadas', value: `${completedTodos} (${percentComplete}%)`, color: darkMode ? 'text-emerald-400' : 'text-emerald-600', icon: <Award size={20} />, iconBg: darkMode ? 'bg-slate-800 text-emerald-400' : 'bg-emerald-50 text-emerald-600' },
                   ].map(({ label, value, color, icon, iconBg }) => (
-                    <div key={label} className={`p-4 rounded-2xl border flex items-center justify-between shadow-sm ${darkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-slate-200'}`}>
+                    <div key={label} className={`cristal tarjeta p-4 rounded-2xl border flex items-center justify-between shadow-sm ${darkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-slate-200'}`}>
                       <div className="space-y-1">
                         <span className="text-xs font-semibold text-slate-400 block">{label}</span>
                         <span className={`text-2xl font-bold ${color}`}>{value}</span>
@@ -921,11 +967,11 @@
 
                 {/* Filters + Add button */}
                 <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                  <div className={`flex flex-wrap gap-2 p-1.5 rounded-xl border shadow-sm ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+                  <div className={`pestanas flex flex-wrap gap-2 p-1.5 rounded-xl border shadow-sm ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                     {['Todos', 'Pendiente', 'En Proceso', 'Completada'].map(filter => (
                       <button key={filter} onClick={() => setTodoFilter(filter)}
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
-                          todoFilter === filter ? (darkMode ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-sm') : (darkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-50')
+                          todoFilter === filter ? 'activa ' + (darkMode ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-sm') : (darkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-50')
                         }`}>
                         {filter === 'Pendiente' && '⏳ '}
                         {filter === 'En Proceso' && '🔄 '}
@@ -935,7 +981,7 @@
                     ))}
                   </div>
                   <button onClick={() => { setEditingTodo(null); setNewTodo({ title: '', description: '', status: 'Pendiente', category: 'Trabajo', priority: 'Media', dueDate: '' }); setShowTodoModal(true); }}
-                    className={`flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold tracking-tight transition-all duration-200 shadow-md active:scale-95 w-full sm:w-auto justify-center ${darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
+                    className={`principal flex items-center gap-2 px-5 py-3 rounded-xl text-sm font-bold tracking-tight transition-all duration-200 shadow-md active:scale-95 w-full sm:w-auto justify-center ${darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
                     <Plus size={16} /> Nuevo Pendiente
                   </button>
                 </div>
@@ -958,7 +1004,7 @@
                     const colors = getCategoryColor(todo.category);
                     const isDeleting = pendingDelete && pendingDelete.type === 'todo' && pendingDelete.id === todo.id;
                     return (
-                      <div key={todo.id} className={`border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:shadow-md ${
+                      <div key={todo.id} className={`cristal tarjeta border rounded-2xl p-5 flex flex-col justify-between gap-4 transition-all duration-200 hover:shadow-md ${
                         isDeleting ? (darkMode ? 'bg-red-950/20 border-red-900/40 opacity-50' : 'bg-red-50/50 opacity-50 border-red-200')
                         : darkMode ? `bg-slate-900/60 ${isCompleted ? 'border-slate-800/40 opacity-50' : 'border-slate-800/80 hover:border-slate-700'}`
                         : `bg-white ${isCompleted ? 'border-slate-200 opacity-70' : 'border-slate-200/80 hover:border-slate-300'}`
@@ -1013,7 +1059,7 @@
             {activeTab === 'calendario' && (
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
                 {/* Calendar panel */}
-                <div className={`lg:col-span-2 border rounded-3xl p-5 sm:p-6 shadow-sm transition-colors ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200/80'}`}>
+                <div className={`cristal lg:col-span-2 border rounded-3xl p-5 sm:p-6 shadow-sm transition-colors ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200/80'}`}>
                   <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4 mb-6 px-1">
                     <div className="flex items-center justify-between sm:justify-start gap-4">
                       <h2 className={`text-lg font-bold tracking-tight uppercase ${darkMode ? 'text-white' : 'text-slate-900'}`}>
@@ -1029,7 +1075,7 @@
                       </div>
                     </div>
                     <button onClick={() => { setEditingEvent(null); setNewEvent({ title: '', date: selectedDate, startTime: '09:00', endTime: '10:00', category: 'Trabajo', location: '', description: '' }); setShowEventModal(true); }}
-                      className={`flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 justify-center ${darkMode ? 'bg-white text-slate-950 hover:bg-slate-100' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
+                      className={`principal flex items-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all shadow-md active:scale-95 justify-center ${darkMode ? 'bg-white text-slate-950 hover:bg-slate-100' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
                       <Plus size={14} /> Nuevo Evento
                     </button>
                   </div>
@@ -1064,7 +1110,7 @@
                 </div>
 
                 {/* Daily agenda panel */}
-                <div className={`border rounded-3xl p-5 shadow-sm space-y-5 transition-colors ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200/80'}`}>
+                <div className={`cristal border rounded-3xl p-5 shadow-sm space-y-5 transition-colors ${darkMode ? 'bg-slate-900/50 border-slate-800' : 'bg-white border-slate-200/80'}`}>
                   <div>
                     <h2 className={`text-base font-bold tracking-tight ${darkMode ? 'text-white' : 'text-slate-900'}`}>Agenda del Día</h2>
                     <div className="flex items-center gap-1.5 mt-1 text-xs font-semibold text-blue-500 bg-blue-500/10 px-3 py-1.5 rounded-xl w-fit">
@@ -1083,7 +1129,7 @@
                       const isDeletingEvent = pendingDelete && pendingDelete.type === 'event' && pendingDelete.id === event.id;
                       return (
                         <div key={event.id} onClick={() => !isDeletingEvent && setSelectedEvent(event)}
-                          className={`group border rounded-2xl p-4 flex justify-between items-start transition-all duration-200 hover:shadow-md cursor-pointer hover:scale-[1.01] ${
+                          className={`tarjeta group border rounded-2xl p-4 flex justify-between items-start transition-all duration-200 hover:shadow-md cursor-pointer hover:scale-[1.01] ${
                             isDeletingEvent ? (darkMode ? 'bg-red-950/20 border-red-900/40 opacity-50' : 'bg-red-50/50 opacity-50 border-red-200') : `${colors.bg} ${colors.border}`
                           }`}>
                           <div className="space-y-1.5 min-w-0 flex-1">
@@ -1116,7 +1162,7 @@
 
           {/* UNDO BAR */}
           {pendingDelete && (
-            <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex flex-col w-[92%] sm:w-full max-w-sm border rounded-2xl shadow-2xl backdrop-blur-md overflow-hidden bg-slate-900/95 border-slate-800 text-white slide-in-from-bottom-6">
+            <div className="fixed bottom-6 left-0 right-0 mx-auto z-50 flex flex-col w-[92%] sm:w-full max-w-sm border rounded-2xl shadow-2xl backdrop-blur-md overflow-hidden bg-slate-900/95 border-slate-800 text-white slide-in-from-bottom-6">
               <div className="flex items-center justify-between px-5 py-4">
                 <div className="flex items-center gap-2.5">
                   <Trash2 size={16} className="text-red-400 animate-pulse" />
@@ -1135,7 +1181,7 @@
           {/* MODAL: DETALLE EVENTO */}
           {selectedEvent && (
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-              <div className={`border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden zoom-in-95 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+              <div className={`modal border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden zoom-in-95 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                 <div className={`px-6 py-5 border-b flex justify-between items-start ${getCategoryColor(selectedEvent.category).bg} ${darkMode ? 'border-slate-800' : 'border-slate-100'}`}>
                   <div className="space-y-1">
                     <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-extrabold tracking-wider uppercase border ${getCategoryColor(selectedEvent.category).text} ${getCategoryColor(selectedEvent.category).border} ${darkMode ? 'bg-slate-900' : 'bg-white'}`}>
@@ -1203,7 +1249,7 @@
           {/* MODAL: NUEVO/EDITAR PENDIENTE */}
           {showTodoModal && (
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-              <form onSubmit={handleAddTodo} className={`border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden zoom-in-95 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+              <form onSubmit={handleAddTodo} className={`modal border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden zoom-in-95 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                 <div className={`px-6 py-5 border-b flex justify-between items-center ${darkMode ? 'border-slate-800' : 'border-slate-100'}`}>
                   <h3 className={`text-base font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>{editingTodo ? 'Editar Tarea' : 'Crear Nuevo Pendiente'}</h3>
                   <button type="button" onClick={() => { setShowTodoModal(false); setEditingTodo(null); }} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
@@ -1238,7 +1284,7 @@
                 </div>
                 <div className={`px-6 py-4 border-t flex justify-end gap-2.5 ${darkMode ? 'bg-slate-900/60 border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
                   <button type="button" onClick={() => { setShowTodoModal(false); setEditingTodo(null); }} className="text-xs font-bold text-slate-500 hover:text-slate-600 px-4 py-2.5">Cancelar</button>
-                  <button type="submit" className={`text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 ${darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
+                  <button type="submit" className={`principal text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 ${darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white'}`}>
                     {editingTodo ? 'Actualizar Tarea' : 'Guardar Tarea'}
                   </button>
                 </div>
@@ -1249,7 +1295,7 @@
           {/* MODAL: NUEVO/EDITAR EVENTO */}
           {showEventModal && (
             <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in">
-              <form onSubmit={handleAddEvent} className={`border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden zoom-in-95 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
+              <form onSubmit={handleAddEvent} className={`modal border rounded-3xl w-full max-w-md shadow-2xl overflow-hidden zoom-in-95 ${darkMode ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'}`}>
                 <div className={`px-6 py-5 border-b flex justify-between items-center ${darkMode ? 'border-slate-800' : 'border-slate-100'}`}>
                   <h3 className={`text-base font-bold ${darkMode ? 'text-white' : 'text-slate-900'}`}>{editingEvent ? 'Editar Evento de Calendario' : `Nuevo Evento — ${selectedDate}`}</h3>
                   <button type="button" onClick={closeEventModal} className="text-slate-400 hover:text-slate-600"><X size={16} /></button>
@@ -1311,7 +1357,7 @@
                 </div>
                 <div className={`px-6 py-4 border-t flex justify-end gap-2.5 ${darkMode ? 'bg-slate-900/60 border-slate-800' : 'bg-slate-50 border-slate-100'}`}>
                   <button type="button" onClick={closeEventModal} className="text-xs font-bold text-slate-500 hover:text-slate-600 px-4 py-2.5">Cancelar</button>
-                  <button type="submit" disabled={!!timeError} className={`text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 ${timeError ? 'opacity-50 cursor-not-allowed bg-slate-400 text-slate-200' : (darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white')}`}>
+                  <button type="submit" disabled={!!timeError} className={`principal text-xs font-bold px-5 py-2.5 rounded-xl transition-all shadow-md active:scale-95 ${timeError ? 'opacity-50 cursor-not-allowed bg-slate-400 text-slate-200' : (darkMode ? 'bg-white hover:bg-slate-100 text-slate-950' : 'bg-slate-950 hover:bg-slate-900 text-white')}`}>
                     {editingEvent ? 'Guardar Cambios' : 'Agendar Evento'}
                   </button>
                 </div>
