@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#111a4d" />
+  <meta name="theme-color" content="#FFFFFF" />
+  <script>try { if (JSON.parse(localStorage.getItem('planner_darkMode'))) document.documentElement.classList.add('dark'); } catch {}</script>
   <meta name="description" content="My Planner Pro — Organizador profesional de tareas y eventos" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -40,97 +41,100 @@
   <script src="firebase-config.js"></script>
   <script type="module" src="nube.js"></script>
 
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
 
   <style>
-    /* ===== Pantalla de acceso: cristal sobre un amanecer ===== */
-    .acc { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 16px;
-      font-family:'Sora',system-ui,sans-serif; color:#fff;
-      background:
-        radial-gradient(38rem 30rem at 12% 18%, rgba(84,214,255,.45), transparent 65%),
-        radial-gradient(34rem 30rem at 92% 78%, rgba(255,184,107,.55), transparent 65%),
-        linear-gradient(165deg,#111a4d 0%,#31328f 38%,#7a4aa8 68%,#e9786f 100%); }
-    .acc-cristal { width:100%; max-width:400px; padding:32px 26px; border-radius:28px;
-      background:linear-gradient(145deg,rgba(255,255,255,.18),rgba(255,255,255,.07));
-      -webkit-backdrop-filter:blur(22px) saturate(150%); backdrop-filter:blur(22px) saturate(150%);
-      border:1px solid rgba(255,255,255,.28);
-      box-shadow:0 30px 70px rgba(10,10,50,.4), inset 0 1px 0 rgba(255,255,255,.35); }
-    .acc h1 { margin:0; font-size:28px; line-height:1.15; font-weight:700; letter-spacing:-.02em; }
-    .acc-sub { margin:8px 0 24px; font-size:14px; color:rgba(255,255,255,.82); }
-    .acc-campo { display:block; margin-bottom:16px; }
-    .acc-campo span { display:block; margin:0 0 7px 2px; font-size:13px; font-weight:600; color:rgba(255,255,255,.88); transition:color .2s, transform .2s; }
-    .acc-campo input { width:100%; font:inherit; font-size:16px; color:#fff; padding:13px 15px; border-radius:14px; outline:none;
-      background:rgba(12,14,55,.28); border:1px solid rgba(255,255,255,.22);
-      transition:background .2s, border-color .2s, box-shadow .2s, transform .2s; }
-    .acc-campo input::placeholder { color:rgba(255,255,255,.62); }
-    /* al pasar el mouse */
-    .acc-campo input:hover { background:rgba(12,14,55,.4); border-color:rgba(255,255,255,.55); transform:translateY(-2px); box-shadow:0 8px 22px rgba(10,10,50,.3); }
-    /* ya tiene texto */
-    .acc-campo input:not(:placeholder-shown) { border-color:rgba(143,232,255,.65); }
-    /* mientras se escribe */
-    .acc-campo input:focus { background:rgba(12,14,55,.5); border-color:#8fe8ff; box-shadow:0 0 0 4px rgba(143,232,255,.22), 0 0 26px rgba(143,232,255,.35); }
-    .acc-campo:focus-within span { color:#8fe8ff; transform:translateX(3px); }
-    .acc input:-webkit-autofill { -webkit-text-fill-color:#fff; transition:background-color 99999s; }
-    .acc button { font-family:inherit; cursor:pointer; }
-    .acc-boton { width:100%; padding:13px; border-radius:14px; font-size:14px; font-weight:700; transition:transform .2s, box-shadow .2s, background .2s; }
-    .acc-principal { background:#fff; color:#1e2a78; border:0; margin-top:4px; }
-    .acc-google { background:rgba(255,255,255,.1); color:#fff; border:1px solid rgba(255,255,255,.35); }
-    .acc-boton:hover:not(:disabled) { transform:translateY(-2px); box-shadow:0 10px 26px rgba(10,10,50,.35); }
-    .acc-google:hover:not(:disabled) { background:rgba(255,255,255,.2); }
-    .acc-boton:disabled { opacity:.6; cursor:wait; }
-    .acc-o { margin:16px 0; text-align:center; font-size:12px; color:rgba(255,255,255,.75); }
-    .acc-aviso { margin:14px 0 0; padding:10px 12px; border-radius:12px; font-size:13px; background:rgba(12,14,55,.5); color:#ffe0a8; }
-    .acc-enlaces { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:20px; }
-    .acc-enlaces button { background:none; border:0; padding:4px 0; font-size:13px; color:#fff; }
-    .acc-enlaces button:hover { text-decoration:underline; text-underline-offset:4px; }
-    .acc button:focus-visible { outline:2px solid #8fe8ff; outline-offset:3px; }
-    /* ===== Resto de la app: mismo cristal ===== */
-    #root .tema { position:relative; isolation:isolate; font-family:'Sora',system-ui,sans-serif; color-scheme:dark; }
-    #root .tema::before { content:''; position:fixed; inset:0; z-index:-1;
-      background:
-        radial-gradient(38rem 30rem at 12% 18%, rgba(84,214,255,.4), transparent 65%),
-        radial-gradient(34rem 30rem at 92% 82%, rgba(255,184,107,.45), transparent 65%),
-        linear-gradient(165deg,#111a4d 0%,#31328f 40%,#6d429c 72%,#c96372 100%); }
-    #root .tema-noche::before { background:
-        radial-gradient(38rem 30rem at 12% 18%, rgba(84,214,255,.18), transparent 65%),
-        radial-gradient(34rem 30rem at 92% 82%, rgba(168,110,255,.25), transparent 65%),
-        linear-gradient(165deg,#070a22 0%,#121445 55%,#2a1a55 100%); }
-    #root .tema .text-slate-400, #root .tema .text-slate-500 { color:rgba(255,255,255,.76); }
-    #root .barra { background:rgba(17,22,70,.45); border-color:rgba(255,255,255,.18);
-      -webkit-backdrop-filter:blur(20px) saturate(150%); backdrop-filter:blur(20px) saturate(150%); }
-    #root .cristal { background:linear-gradient(145deg,rgba(255,255,255,.15),rgba(255,255,255,.06)); border-color:rgba(255,255,255,.24); border-radius:24px;
-      -webkit-backdrop-filter:blur(18px) saturate(150%); backdrop-filter:blur(18px) saturate(150%);
-      box-shadow:0 18px 40px rgba(10,10,50,.28), inset 0 1px 0 rgba(255,255,255,.28); }
-    #root .tarjeta { transition:transform .22s, box-shadow .22s, border-color .22s; animation:entrar .45s ease backwards; }
-    #root .tarjeta:hover { transform:translateY(-4px); border-color:rgba(255,255,255,.55); box-shadow:0 24px 48px rgba(10,10,50,.4), inset 0 1px 0 rgba(255,255,255,.35); }
-    #root .pestanas { background:rgba(12,14,55,.32); border-color:rgba(255,255,255,.2); border-radius:14px; }
-    #root .pestanas button { transition:background .2s, transform .2s, color .2s; }
-    #root .pestanas button:hover { background:rgba(255,255,255,.16); transform:translateY(-1px); }
-    #root .pestanas button.activa { background:#fff; color:#1e2a78; }
-    #root .campo { background-color:rgba(12,14,55,.32); border-color:rgba(255,255,255,.24); border-radius:14px; color:#fff;
-      transition:background-color .2s, border-color .2s, box-shadow .2s, transform .2s; }
-    #root .campo::placeholder { color:rgba(255,255,255,.62); }
-    #root .campo:hover { border-color:rgba(255,255,255,.55); transform:translateY(-2px); box-shadow:0 8px 22px rgba(10,10,50,.3); }
-    #root .campo:focus { background-color:rgba(12,14,55,.55); border-color:#8fe8ff; box-shadow:0 0 0 4px rgba(143,232,255,.22), 0 0 26px rgba(143,232,255,.35); }
-    #root .campo option { background:#1b1d5a; color:#fff; }
-    #root .modal label { transition:color .2s, transform .2s; display:block; }
-    #root .modal .space-y-1\.5:focus-within > label { color:#8fe8ff; transform:translateX(3px); }
-    #root .principal, #root .btn { transition:transform .2s, box-shadow .2s, background .2s; }
-    #root .principal:not(:disabled) { background:#fff; color:#1e2a78; border-radius:14px; }
-    #root .btn { background:rgba(255,255,255,.1); border-color:rgba(255,255,255,.3); color:#fff; }
-    #root .principal:hover:not(:disabled), #root .btn:hover { transform:translateY(-2px); box-shadow:0 10px 26px rgba(10,10,50,.35); }
-    #root .btn:hover { background:rgba(255,255,255,.22); }
-    #root .dia { transition:transform .18s, box-shadow .18s, border-color .18s; }
-    #root .dia:hover { transform:translateY(-2px); border-color:#8fe8ff; box-shadow:0 8px 20px rgba(10,10,50,.35); }
-    #root .modal { background:rgba(34,33,94,.86); border-color:rgba(255,255,255,.26);
-      -webkit-backdrop-filter:blur(24px) saturate(150%); backdrop-filter:blur(24px) saturate(150%); }
-    #root .modal > div:not(:first-child) { background-color:transparent; border-color:rgba(255,255,255,.16); }
-    #root .tema button:focus-visible { outline:2px solid #8fe8ff; outline-offset:2px; }
-    #root .tema .text-blue-500 { color:#8fe8ff; }
-    @keyframes entrar { from { opacity:0; transform:translateY(14px); } }
-    @media (prefers-reduced-motion: reduce) { #root .tema * { animation:none !important; transition:none !important; transform:none; } }
+    /* ===== Tema: paletas ===== */
+    :root { --fondo:#F5F7FB; --tarjeta:#FFFFFF; --sec:#F1F4F9; --texto:#172033; --texto2:#596579; --off:#8994A5; --borde:#DCE3ED; --pri:#3457D5; --pri-h:#2848BC; --sobre-pri:#FFFFFF;
+      --verde:#15803D; --azul:#2563EB; --ambar:#B45309; --rojo:#C2414B; --naranja:#B45309; --violeta:#6D28D9; --turquesa:#0F766E; --tinte:8%; --sombra:0 1px 2px rgba(23,32,51,.06),0 2px 8px rgba(23,32,51,.04); }
+    html.dark { --fondo:#0F172A; --tarjeta:#182235; --sec:#202D42; --texto:#F1F5F9; --texto2:#B2BED0; --off:#8492A6; --borde:#34445D; --pri:#829BFF; --pri-h:#A5B5FF; --sobre-pri:#0F172A;
+      --verde:#4ADE80; --azul:#93B4FF; --ambar:#FBBF24; --rojo:#FDA4AF; --naranja:#FDBA74; --violeta:#C4B5FD; --turquesa:#5EEAD4; --tinte:16%; --sombra:0 1px 3px rgba(0,0,0,.25); color-scheme:dark; }
+    body { background:var(--fondo); font-family:'Inter',system-ui,sans-serif; }
 
-    @media (prefers-reduced-motion: reduce) { .acc * { transition:none !important; transform:none !important; } }
+    /* ===== Base ===== */
+    #root .tema, #root .acc { background:var(--fondo); color:var(--texto); }
+    #root h1, #root h2, #root h3, #root .text-slate-900, #root .text-slate-800, #root .text-slate-700, #root .text-slate-200, #root .text-slate-100 { color:var(--texto); }
+    #root .text-slate-600, #root .text-slate-500, #root .text-slate-400, #root .text-slate-300 { color:var(--texto2); }
+    #root [class*="border-slate"] { border-color:var(--borde); }
+    #root button:disabled { color:var(--off); }
+    #root button:focus-visible, #root select:focus-visible { outline:2px solid var(--pri); outline-offset:2px; }
+    #root button { border-radius:9px; transition:background-color .16s, border-color .16s, color .16s, box-shadow .16s; }
+
+    #root .barra { background:var(--tarjeta); border-color:var(--borde); -webkit-backdrop-filter:none; backdrop-filter:none; }
+    #root .logo { background:var(--pri); color:var(--sobre-pri); border-radius:12px; }
+    #root .cristal, #root .modal { background:var(--tarjeta); border:1px solid var(--borde); border-radius:16px; box-shadow:var(--sombra); }
+    #root .cristal.tarjeta:hover { border-color:var(--pri); box-shadow:0 4px 14px rgba(23,32,51,.1); }
+    #root .tarjeta { transition:border-color .16s, box-shadow .16s; }
+    #root .modal { box-shadow:0 16px 48px rgba(0,0,0,.25); }
+    #root .modal > div { background-color:transparent; border-color:var(--borde); }
+    #root .icono { background:var(--sec); border-radius:12px; }
+    #root .n-azul { color:var(--azul); } #root .n-verde { color:var(--verde); } #root .n-texto { color:var(--texto); }
+
+    #root .pestanas { background:var(--sec); border:1px solid var(--borde); border-radius:12px; box-shadow:none; }
+    #root .pestanas button { color:var(--texto2); }
+    #root .pestanas button:hover { color:var(--texto); background:var(--tarjeta); }
+    #root .pestanas button.activa { background:var(--tarjeta); color:var(--pri); box-shadow:var(--sombra); }
+
+    #root .campo { background:var(--sec); border:1px solid var(--borde); border-radius:9px; color:var(--texto); transition:border-color .16s, box-shadow .16s, background-color .16s; }
+    #root select:not(.campo) { background:var(--sec); border-color:var(--borde); color:var(--texto); border-radius:9px; }
+    #root .campo::placeholder { color:var(--texto2); }
+    #root .campo:hover, #root select:hover { border-color:var(--pri); }
+    #root .campo:focus { background:var(--tarjeta); border-color:var(--pri); box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent); }
+    #root .modal label { display:block; text-transform:none; letter-spacing:0; font-size:13px; }
+    #root .modal .space-y-1\.5:focus-within > label { color:var(--pri); }
+
+    #root .principal:not(:disabled) { background:var(--pri); color:var(--sobre-pri); border-radius:9px; box-shadow:none; }
+    #root .principal:hover:not(:disabled) { background:var(--pri-h); }
+    #root .btn { background:var(--tarjeta); border:1px solid var(--borde); color:var(--texto); border-radius:9px; }
+    #root .btn:hover { background:var(--sec); border-color:var(--pri); }
+    #root [class*="text-blue-"] { color:var(--pri); }
+    #root [class*="text-red-"] { color:var(--rojo); }
+    #root .bg-blue-50, #root .bg-blue-500\/10 { background:color-mix(in srgb,var(--pri) var(--tinte),transparent); }
+    #root .bg-red-50 { background:color-mix(in srgb,var(--rojo) var(--tinte),transparent); }
+    #root .bg-blue-500, #root .bg-blue-600 { background:var(--pri); color:var(--sobre-pri); }
+
+    /* Etiquetas: fondo suave y texto intenso */
+    #root .c-verde, #root .c-azul, #root .c-ambar, #root .c-rojo, #root .c-naranja, #root .cat-trabajo, #root .cat-personal, #root .cat-bienestar {
+      color:var(--c); background:color-mix(in srgb,var(--c) var(--tinte),transparent); border-color:color-mix(in srgb,var(--c) 30%,transparent); }
+    .c-verde { --c:var(--verde); } .c-azul { --c:var(--azul); } .c-ambar { --c:var(--ambar); } .c-rojo { --c:var(--rojo); } .c-naranja { --c:var(--naranja); }
+    .cat-trabajo { --c:var(--pri); } .cat-personal { --c:var(--violeta); } .cat-bienestar { --c:var(--turquesa); }
+    #root .punto { background:currentColor; }
+
+    /* Calendario */
+    #root .dia { background:var(--tarjeta); border:1px solid var(--borde); border-radius:10px; box-shadow:none; transition:border-color .16s, background-color .16s; }
+    #root .dia:hover { border-color:var(--pri); background:var(--sec); }
+    #root .dia.hoy { border-color:var(--pri); }
+    #root .dia.sel { border:2px solid var(--pri); background:color-mix(in srgb,var(--pri) var(--tinte),var(--tarjeta)); }
+    #root .dia.coincide { border:2px dashed var(--pri); }
+    #root .dia [title] { border-width:0 0 0 3px; border-color:var(--c); border-radius:4px; }
+    #root .tarjeta.cat-trabajo, #root .tarjeta.cat-personal, #root .tarjeta.cat-bienestar { background:var(--tarjeta); border:1px solid var(--borde); border-left:4px solid var(--c); border-radius:12px; color:var(--texto); }
+
+    #root .bg-slate-900\/95 [class*="text-blue-"] { color:#A5B5FF; }
+
+    /* ===== Acceso ===== */
+    #root .acc { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px 16px; }
+    .acc-caja { width:100%; max-width:400px; padding:32px 24px; background:var(--tarjeta); border:1px solid var(--borde); border-radius:16px; box-shadow:var(--sombra); }
+    .acc h1 { margin:0; font-size:26px; line-height:1.2; font-weight:700; letter-spacing:-.02em; }
+    .acc-sub { margin:8px 0 24px; font-size:14px; color:var(--texto2); }
+    .acc-campo { display:block; margin-bottom:16px; }
+    .acc-campo span { display:block; margin-bottom:8px; font-size:13px; font-weight:600; transition:color .16s; }
+    .acc-campo input { width:100%; font:inherit; font-size:16px; color:var(--texto); padding:12px 14px; border-radius:9px; outline:none; background:var(--sec); border:1px solid var(--borde); transition:border-color .16s, box-shadow .16s, background-color .16s; }
+    .acc-campo input::placeholder { color:var(--texto2); }
+    .acc-campo input:hover { border-color:var(--pri); }
+    .acc-campo input:focus { background:var(--tarjeta); border-color:var(--pri); box-shadow:0 0 0 3px color-mix(in srgb,var(--pri) 25%,transparent); }
+    .acc-campo:focus-within span { color:var(--pri); }
+    #root .acc-boton { width:100%; padding:12px; font-size:14px; font-weight:600; cursor:pointer; }
+    #root .acc-principal { background:var(--pri); color:var(--sobre-pri); margin-top:8px; }
+    #root .acc-principal:hover:not(:disabled) { background:var(--pri-h); }
+    #root .acc-google { background:var(--tarjeta); color:var(--texto); border:1px solid var(--borde); }
+    #root .acc-google:hover:not(:disabled) { background:var(--sec); border-color:var(--pri); }
+    #root .acc-boton:disabled { opacity:.6; cursor:wait; }
+    .acc-o { margin:16px 0; text-align:center; font-size:12px; color:var(--texto2); }
+    .acc-aviso { margin:16px 0 0; padding:10px 12px; border-radius:9px; font-size:13px; background:var(--sec); }
+    .acc-enlaces { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; margin-top:24px; }
+    #root .acc-enlaces button { background:none; border:0; padding:4px 0; font-size:13px; color:var(--pri); cursor:pointer; }
+    .acc-enlaces button:hover { text-decoration:underline; }
+    @media (prefers-reduced-motion: reduce) { #root * { transition:none !important; animation:none !important; } }
 
     * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
     body { margin: 0; overscroll-behavior: none; }
@@ -456,7 +460,7 @@
 
       return (
         <div className="acc">
-          <main className="acc-cristal">
+          <main className="acc-caja">
             <h1>{saludo}</h1>
             <p className="acc-sub">{modo === 'entrar' ? 'Inicie sesión en My Planner Pro.' : 'Cree su cuenta de My Planner Pro.'}</p>
             <form onSubmit={enviar}>
@@ -495,8 +499,7 @@
 
     // ============ APP PRINCIPAL ============
     function App({ user }) {
-      const darkMode = true;
-      const [noche, setNoche] = useState(() => {
+      const [darkMode, setDarkMode] = useState(() => {
         try { const s = localStorage.getItem('planner_darkMode'); return s ? JSON.parse(s) : false; } catch { return false; }
       });
       const [activeTab, setActiveTab] = useState('pendientes');
@@ -557,9 +560,10 @@
       };
 
       useEffect(() => {
-        try { localStorage.setItem('planner_darkMode', JSON.stringify(noche)); } catch {}
-        document.documentElement.classList.add('dark');
-      }, [noche]);
+        try { localStorage.setItem('planner_darkMode', JSON.stringify(darkMode)); } catch {}
+        document.documentElement.classList.toggle('dark', darkMode);
+        document.querySelector('meta[name="theme-color"]').content = darkMode ? '#182235' : '#FFFFFF';
+      }, [darkMode]);
 
       // Time error validation
       useEffect(() => {
@@ -694,59 +698,22 @@
       const formatDateString = (year, month, day) => `${year}-${String(month+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
 
       // Colors
-      const getPriorityColor = (priority) => {
-        if (priority === 'Alta') return darkMode ? 'text-red-400 bg-red-950/40 border-red-800/80' : 'text-red-600 bg-red-50 border-red-200';
-        if (priority === 'Media') return darkMode ? 'text-amber-400 bg-amber-950/40 border-amber-800/80' : 'text-amber-600 bg-amber-50 border-amber-200';
-        return darkMode ? 'text-blue-400 bg-blue-950/40 border-blue-800/80' : 'text-blue-600 bg-blue-50 border-blue-200';
-      };
-
-      const getCategoryColor = (cat) => {
-        if (darkMode) {
-          switch(cat) {
-            case 'Trabajo': return { bg: 'bg-indigo-950/40', text: 'text-indigo-300', border: 'border-indigo-800/80', dot: 'bg-indigo-400' };
-            case 'Personal': return { bg: 'bg-amber-950/40', text: 'text-amber-300', border: 'border-amber-800/80', dot: 'bg-amber-400' };
-            case 'Bienestar': return { bg: 'bg-emerald-950/40', text: 'text-emerald-300', border: 'border-emerald-800/80', dot: 'bg-emerald-400' };
-            default: return { bg: 'bg-slate-800/60', text: 'text-slate-300', border: 'border-slate-700', dot: 'bg-slate-400' };
-          }
-        } else {
-          switch(cat) {
-            case 'Trabajo': return { bg: 'bg-indigo-50', text: 'text-indigo-600', border: 'border-indigo-200', dot: 'bg-indigo-500' };
-            case 'Personal': return { bg: 'bg-amber-50', text: 'text-amber-600', border: 'border-amber-200', dot: 'bg-amber-500' };
-            case 'Bienestar': return { bg: 'bg-emerald-50', text: 'text-emerald-600', border: 'border-emerald-200', dot: 'bg-emerald-500' };
-            default: return { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-200', dot: 'bg-slate-500' };
-          }
-        }
-      };
+      const PRIORIDAD = { Alta: 'c-rojo', Media: 'c-naranja', Baja: 'c-verde' };
+      const ESTADO = { Pendiente: ['c-ambar', '◌'], 'En Proceso': ['c-azul', '◷'], Completada: ['c-verde', '✓'] };
+      const getPriorityColor = (priority) => PRIORIDAD[priority] || 'c-verde';
+      const getCategoryColor = (cat) => ({ bg: `cat-${String(cat).toLowerCase()}`, text: '', border: '', dot: 'punto' });
 
       const getDueDateBadge = (dueDate, status) => {
         if (!dueDate) return null;
-        if (status === 'Completada') return (
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-400 line-through mt-1">
-            <Clock size={12} /> F. Límite: {dueDate}
-          </span>
-        );
+        const base = 'inline-flex items-center gap-1 text-xs font-medium mt-1.5 w-fit';
         const todayStr = getTodayFormatted(0);
-        if (dueDate < todayStr) return (
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${darkMode ? 'text-red-400 bg-red-950/40 border-red-900/50' : 'text-red-700 bg-red-50 border-red-100'} mt-1.5 w-fit`}>
-            <Clock size={12} className="animate-pulse" /> F. Límite: {dueDate} (Vencida ⚠️)
-          </span>
-        );
-        if (dueDate === todayStr) return (
-          <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border ${darkMode ? 'text-amber-400 bg-amber-950/40 border-amber-900/50' : 'text-amber-700 bg-amber-50 border-amber-100'} mt-1.5 w-fit`}>
-            <Clock size={12} /> F. Límite: {dueDate} (Hoy ⚡)
-          </span>
-        );
-        const diffDays = Math.ceil((new Date(dueDate+'T00:00:00') - new Date(todayStr+'T00:00:00')) / 86400000);
-        if (diffDays <= 3) return (
-          <span className={`inline-flex items-center gap-1 text-[11px] font-bold ${darkMode ? 'text-yellow-400' : 'text-yellow-600'} mt-1.5`}>
-            <Clock size={12} /> F. Límite: {dueDate} (Vence pronto)
-          </span>
-        );
-        return (
-          <span className={`inline-flex items-center gap-1 text-[11px] font-medium ${darkMode ? 'text-slate-400' : 'text-slate-500'} mt-1.5`}>
-            <Clock size={12} /> F. Límite: {dueDate}
-          </span>
-        );
+        const diffDays = Math.round((new Date(dueDate+'T00:00:00') - new Date(todayStr+'T00:00:00')) / 86400000);
+        let tono = 'text-slate-500', nota = '';
+        if (status === 'Completada') tono = 'text-slate-500 line-through';
+        else if (diffDays < 0) { tono = 'c-rojo border rounded-md px-2 py-0.5'; nota = ' (Vencida ⚠️)'; }
+        else if (diffDays === 0) { tono = 'c-ambar border rounded-md px-2 py-0.5'; nota = ' (Hoy ⚡)'; }
+        else if (diffDays <= 3) { tono = 'c-ambar border rounded-md px-2 py-0.5'; nota = ' (Vence pronto)'; }
+        return <span className={`${base} ${tono}`}><Clock size={12} /> F. Límite: {dueDate}{nota}</span>;
       };
 
       // Search
@@ -792,7 +759,7 @@
 
           grid.push(
             <div key={`day-${day}`} onClick={() => setSelectedDate(dateStr)}
-              className={`dia min-h-[85px] sm:min-h-[100px] rounded-xl border p-1 sm:p-2 flex flex-col justify-between transition-all duration-200 hover:shadow-md cursor-pointer ${
+              className={`${isSelected ? 'sel' : ''} ${isToday ? 'hoy' : ''} ${hasMatchingEvents ? 'coincide' : ''} dia min-h-[85px] sm:min-h-[100px] rounded-xl border p-1 sm:p-2 flex flex-col justify-between transition-all duration-200 hover:shadow-md cursor-pointer ${
                 isSelected ? (darkMode ? 'border-blue-500 bg-blue-950/40 ring-1 ring-blue-500/50' : 'border-blue-500 bg-blue-50/80 ring-1 ring-blue-500/40')
                 : hasMatchingEvents ? 'border-pink-500 bg-pink-500/10 ring-2 ring-pink-500'
                 : darkMode ? `border-slate-800 hover:border-slate-600 ${isToday ? 'bg-blue-950/30 border-blue-500/80' : 'bg-slate-900/40'}`
@@ -806,7 +773,7 @@
                 }`}>{day}</span>
                 {dayActiveEvents.length > 0 && (
                   <span className="flex h-2 w-2 relative">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75" />
+                    
                     <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500" />
                   </span>
                 )}
@@ -820,7 +787,7 @@
                     <div key={e.id} onClick={evt => { evt.stopPropagation(); setSelectedEvent(e); }}
                       className={`text-[9px] sm:text-[10px] px-1 py-0.5 rounded border truncate cursor-pointer transition-transform hover:scale-[1.02] font-medium ${
                         isDeleting ? 'opacity-30 line-through bg-red-500/10 border-red-500/20 text-red-500'
-                        : matches ? 'bg-pink-500 text-white border-pink-400 font-bold shadow-sm'
+                        : matches ? 'bg-blue-600 font-bold'
                         : `${colors.bg} ${colors.text} ${colors.border}`
                       }`} title={e.title}>
                       {e.startTime} {e.title}
@@ -839,7 +806,7 @@
       const selectCls = `campo w-full text-sm border rounded-xl px-3 py-2.5 focus:outline-none focus:ring-1 focus:ring-slate-400 ${darkMode ? 'bg-slate-900 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'}`;
 
       return (
-        <div className={`tema ${noche ? 'tema-noche' : ''} min-h-screen pb-20 text-slate-100`}>
+        <div className="tema min-h-screen pb-20">
 
           {/* Toast */}
           {toastMessage && (
@@ -853,7 +820,7 @@
           <header className={`barra sticky top-0 z-40 backdrop-blur-md border-b px-4 sm:px-6 py-4 flex flex-col lg:flex-row justify-between items-center gap-4 transition-colors ${darkMode ? 'bg-slate-950/80 border-slate-800' : 'bg-white/80 border-slate-200'}`}>
             <div className="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white shadow-md flex-shrink-0">
+                <div className="logo p-2.5 flex-shrink-0">
                   <CalendarIcon size={22} />
                 </div>
                 <div>
@@ -877,9 +844,9 @@
               )}
 
               {/* Dark mode toggle */}
-              <button onClick={() => setNoche(!noche)} aria-label="Cambiar fondo"
+              <button onClick={() => setDarkMode(!darkMode)} aria-label="Cambiar modo claro u oscuro"
                 className={`btn p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
-                {noche ? <Sun size={18} /> : <Moon size={18} />}
+                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
               </button>
               </div>
             </div>
@@ -909,7 +876,7 @@
                   </button>
                 )}
                 {searchQuery.trim() !== '' && (
-                  <span className="absolute -top-2.5 -right-2 bg-gradient-to-r from-pink-500 to-rose-500 text-white text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow-md">
+                  <span className="absolute -top-2.5 -right-2 bg-blue-600 text-[9px] font-extrabold px-1.5 py-0.5 rounded-full shadow-md">
                     {totalMatchesCount}
                   </span>
                 )}
@@ -924,9 +891,9 @@
               )}
 
               {/* Dark mode toggle */}
-              <button onClick={() => setNoche(!noche)} aria-label="Cambiar fondo"
+              <button onClick={() => setDarkMode(!darkMode)} aria-label="Cambiar modo claro u oscuro"
                 className={`btn p-2.5 rounded-xl border transition-all shadow-sm flex-shrink-0 ${darkMode ? 'bg-slate-900/60 border-slate-800 text-amber-400 hover:bg-slate-800' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-100'}`}>
-                {noche ? <Sun size={18} /> : <Moon size={18} />}
+                {darkMode ? <Sun size={18} /> : <Moon size={18} />}
               </button>
               </div>
             </div>
@@ -951,16 +918,16 @@
                 {/* Stats */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {[
-                    { label: 'Tareas Totales', value: totalTodos, color: darkMode ? 'text-white' : 'text-slate-900', icon: <ListTodo size={20} />, iconBg: darkMode ? 'bg-slate-800 text-blue-400' : 'bg-blue-50 text-blue-600' },
-                    { label: 'En Proceso', value: processTodos, color: darkMode ? 'text-amber-400' : 'text-amber-600', icon: <Clock size={20} />, iconBg: darkMode ? 'bg-slate-800 text-amber-400' : 'bg-amber-50 text-amber-600' },
-                    { label: 'Completadas', value: `${completedTodos} (${percentComplete}%)`, color: darkMode ? 'text-emerald-400' : 'text-emerald-600', icon: <Award size={20} />, iconBg: darkMode ? 'bg-slate-800 text-emerald-400' : 'bg-emerald-50 text-emerald-600' },
+                    { label: 'Tareas Totales', value: totalTodos, color: 'n-texto', icon: <ListTodo size={20} />, iconBg: '' },
+                    { label: 'En Proceso', value: processTodos, color: 'n-azul', icon: <Clock size={20} />, iconBg: '' },
+                    { label: 'Completadas', value: `${completedTodos} (${percentComplete}%)`, color: 'n-verde', icon: <Award size={20} />, iconBg: '' },
                   ].map(({ label, value, color, icon, iconBg }) => (
                     <div key={label} className={`cristal tarjeta p-4 rounded-2xl border flex items-center justify-between shadow-sm ${darkMode ? 'bg-slate-900/40 border-slate-800' : 'bg-white border-slate-200'}`}>
                       <div className="space-y-1">
                         <span className="text-xs font-semibold text-slate-400 block">{label}</span>
                         <span className={`text-2xl font-bold ${color}`}>{value}</span>
                       </div>
-                      <div className={`p-3 rounded-xl ${iconBg}`}>{icon}</div>
+                      <div className={`icono p-3 ${iconBg}`}>{icon}</div>
                     </div>
                   ))}
                 </div>
@@ -973,9 +940,9 @@
                         className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-all duration-200 ${
                           todoFilter === filter ? 'activa ' + (darkMode ? 'bg-slate-800 text-white shadow-sm' : 'bg-slate-900 text-white shadow-sm') : (darkMode ? 'text-slate-400 hover:bg-slate-800' : 'text-slate-600 hover:bg-slate-50')
                         }`}>
-                        {filter === 'Pendiente' && '⏳ '}
-                        {filter === 'En Proceso' && '🔄 '}
-                        {filter === 'Completada' && '✅ '}
+                        {filter === 'Pendiente' && '◌ '}
+                        {filter === 'En Proceso' && '◷ '}
+                        {filter === 'Completada' && '✓ '}
                         {filter}
                       </button>
                     ))}
@@ -1021,6 +988,9 @@
                             {todo.dueDate && <div className="flex flex-col">{getDueDateBadge(todo.dueDate, todo.status)}</div>}
                             {todo.description && <p className={`text-xs mt-2 break-words leading-relaxed ${darkMode ? 'text-slate-400' : 'text-slate-500'}`}>{todo.description}</p>}
                             <div className="flex flex-wrap gap-2 mt-3.5">
+                              <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${(ESTADO[todo.status] || ESTADO.Pendiente)[0]}`}>
+                                {(ESTADO[todo.status] || ESTADO.Pendiente)[1]} {todo.status}
+                              </span>
                               <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${colors.bg} ${colors.text} ${colors.border}`}>
                                 <span className={`w-1.5 h-1.5 rounded-full ${colors.dot}`} />{todo.category}
                               </span>
@@ -1033,9 +1003,9 @@
                         <div className={`flex items-center justify-between border-t pt-4 mt-2 ${darkMode ? 'border-slate-800/60' : 'border-slate-100'}`}>
                           <select value={todo.status} disabled={isDeleting} onChange={e => handleStatusChange(todo.id, e.target.value)}
                             className={`text-xs font-semibold border rounded-xl px-2.5 py-1.5 focus:outline-none ${darkMode ? 'bg-slate-800 border-slate-700 text-slate-200' : 'bg-slate-50 border-slate-200 text-slate-700'} ${isDeleting ? 'opacity-40 cursor-not-allowed' : ''}`}>
-                            <option value="Pendiente">⏳ Pendiente</option>
-                            <option value="En Proceso">🔄 En Proceso</option>
-                            <option value="Completada">✅ Completada</option>
+                            <option value="Pendiente">◌ Pendiente</option>
+                            <option value="En Proceso">◷ En Proceso</option>
+                            <option value="Completada">✓ Completada</option>
                           </select>
                           <div className="flex items-center gap-1">
                             <button onClick={() => handleEditTodoClick(todo)} disabled={isDeleting}
@@ -1101,9 +1071,9 @@
                       <span>Haz clic en cualquier día para seleccionarlo y ver o crear eventos.</span>
                     </div>
                     {searchQuery.trim() !== '' && (
-                      <div className="flex items-center gap-2 text-pink-500 font-semibold">
-                        <span className="w-2 h-2 rounded-full bg-pink-500" />
-                        <span>Los días resaltados en rosa coinciden con tu búsqueda.</span>
+                      <div className="flex items-center gap-2 text-blue-500 font-semibold">
+                        <span className="w-2 h-2 rounded-full bg-blue-500" />
+                        <span>Los días con borde punteado coinciden con tu búsqueda.</span>
                       </div>
                     )}
                   </div>
@@ -1173,7 +1143,7 @@
                 </button>
               </div>
               <div className="w-full h-1 bg-slate-800 overflow-hidden">
-                <div className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all duration-75 ease-linear" style={{ width: `${remainingTime}%` }} />
+                <div className="h-full bg-blue-500 transition-all duration-75 ease-linear" style={{ width: `${remainingTime}%` }} />
               </div>
             </div>
           )}
